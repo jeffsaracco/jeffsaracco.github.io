@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T02:04:43+00:00",
+  "title": "Design System: Jeff Saracco",
+  "extensions": {
+    "colorMeta": {
+      "wood": {
+        "role": "primary",
+        "displayName": "Painted Sign Brown",
+        "tonalRamp": [
+          "#32241b",
+          "#5b3f2c",
+          "#875a3a",
+          "#b57446",
+          "#c39473",
+          "#d1b39f",
+          "#e2d3c8",
+          "#f6f2ef"
+        ]
+      },
+      "wood-dark": {
+        "role": "primary",
+        "displayName": "Post Brown",
+        "tonalRamp": [
+          "#32241a",
+          "#5c3f2b",
+          "#885939",
+          "#b77345",
+          "#c49371",
+          "#d2b39e",
+          "#e2d3c8",
+          "#f6f2ef"
+        ]
+      },
+      "blaze-yellow": {
+        "role": "secondary",
+        "displayName": "Trail Yellow",
+        "tonalRamp": [
+          "#3b3011",
+          "#6e5819",
+          "#a5821c",
+          "#e1ae1a",
+          "#e3be52",
+          "#e5ce8b",
+          "#ece0be",
+          "#f8f5ec"
+        ]
+      },
+      "blaze-blue": {
+        "role": "tertiary",
+        "displayName": "Writing Blue",
+        "tonalRamp": [
+          "#152537",
+          "#214065",
+          "#2a5b98",
+          "#2e76ce",
+          "#6195d5",
+          "#94b5dc",
+          "#c2d3e8",
+          "#edf2f7"
+        ]
+      },
+      "blaze-white": {
+        "role": "tertiary",
+        "displayName": "Main Trail White",
+        "tonalRamp": [
+          "#2d2b1f",
+          "#524e35",
+          "#77724a",
+          "#9f975c",
+          "#b3ad83",
+          "#c7c3a9",
+          "#dddbcd",
+          "#f4f4f0"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Hemlock Ground",
+        "tonalRamp": [
+          "#1e2e25",
+          "#335442",
+          "#467b5e",
+          "#58a479",
+          "#7fb698",
+          "#a7c9b6",
+          "#ccded4",
+          "#f0f5f2"
+        ]
+      },
+      "ground-text": {
+        "role": "neutral",
+        "displayName": "Mist Text",
+        "tonalRamp": [
+          "#252b21",
+          "#424e39",
+          "#5e7150",
+          "#7a9666",
+          "#98ac89",
+          "#b6c3ad",
+          "#d4dbcf",
+          "#f2f4f1"
+        ]
+      },
+      "ground-muted": {
+        "role": "neutral",
+        "displayName": "Lichen Muted",
+        "tonalRamp": [
+          "#232923",
+          "#3d4a3d",
+          "#566b56",
+          "#6f8c6f",
+          "#90a590",
+          "#b1bfb1",
+          "#d2d9d2",
+          "#f1f3f1"
+        ]
+      },
+      "title-white": {
+        "role": "neutral",
+        "displayName": "Bright Title White",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "trail-dash": {
+        "role": "neutral",
+        "displayName": "Trail Dash",
+        "tonalRamp": [
+          "#302b1d",
+          "#574d30",
+          "#807041",
+          "#ac9450",
+          "#bcab79",
+          "#cdc2a3",
+          "#e0daca",
+          "#f5f4ef"
+        ],
+        "canonical": "rgb(201 185 138 / 0.35)"
+      },
+      "routed": {
+        "role": "neutral",
+        "displayName": "Sign Cream",
+        "tonalRamp": [
+          "#372e16",
+          "#645322",
+          "#967a2b",
+          "#cba330",
+          "#d3b663",
+          "#dbc995",
+          "#e7dec3",
+          "#f7f5ee"
+        ]
+      },
+      "routed-muted": {
+        "role": "neutral",
+        "displayName": "Faded Cream",
+        "tonalRamp": [
+          "#312b1c",
+          "#594d2e",
+          "#84703d",
+          "#b1944b",
+          "#c0ab76",
+          "#cfc2a1",
+          "#e1dac9",
+          "#f5f4ef"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Reading Paper",
+        "tonalRamp": [
+          "#2a2c20",
+          "#4a5037",
+          "#6c744d",
+          "#8e9a61",
+          "#a6b086",
+          "#bfc5ab",
+          "#d9dcce",
+          "#f3f4f0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Forest Ink",
+        "tonalRamp": [
+          "#212b25",
+          "#394e40",
+          "#4f725c",
+          "#659777",
+          "#89ad96",
+          "#adc3b5",
+          "#cfdbd3",
+          "#f1f4f2"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "tonalRamp": [
+          "#242925",
+          "#3f4842",
+          "#59685e",
+          "#72897a",
+          "#93a398",
+          "#b3bdb6",
+          "#d2d8d4",
+          "#f2f3f2"
+        ]
+      },
+      "link-on-paper": {
+        "role": "neutral",
+        "displayName": "Paper Link Blue",
+        "tonalRamp": [
+          "#162636",
+          "#234264",
+          "#2c5f95",
+          "#317ccb",
+          "#6399d3",
+          "#95b7db",
+          "#c3d5e7",
+          "#eef2f7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The name on the trailhead sign only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Game titles, the post title on the reading sheet, the 404 sign."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section planks."
+      },
+      "sign-text": {
+        "displayName": "Sign Text",
+        "purpose": "Running text on a board: the bio and the 404 message."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Finger-post arms, play link, header and footer navigation. Sentence case."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Dates and years, tabular numerals."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text on the ground."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Post prose on the reading sheet, max 68ch."
+      },
+      "list-title": {
+        "displayName": "List Title",
+        "purpose": "Post titles in the writing list."
+      }
+    },
+    "shadows": [
+      {
+        "name": "board",
+        "value": "0 6px 16px rgb(0 0 0 / 0.32)",
+        "purpose": "Every painted board standing on the ground."
+      },
+      {
+        "name": "post",
+        "value": "0 6px 14px rgb(0 0 0 / 0.35)",
+        "purpose": "The finger-post upright."
+      },
+      {
+        "name": "notice",
+        "value": "0 10px 24px rgb(0 0 0 / 0.4)",
+        "purpose": "Game covers on cream backing."
+      },
+      {
+        "name": "sheet",
+        "value": "0 14px 30px rgb(0 0 0 / 0.35)",
+        "purpose": "The reading sheet on post pages."
+      },
+      {
+        "name": "blaze",
+        "value": "0 1px 2px rgb(0 0 0 / 0.4)",
+        "purpose": "Edge under a painted blaze."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The trail draw and the stop-blaze stretch."
+      },
+      {
+        "name": "trail-draw",
+        "value": "clip-path inset(0 0 100% 0) to inset(0 0 0 0), 1.6s, 0.2s delay, once on load",
+        "purpose": "The dashed trail line draws down from the sign. Off under reduced motion."
+      },
+      {
+        "name": "blaze-repaint",
+        "value": "transform scaleY(1.35) 0.4s ease-out-expo, filter brightness(1.18) 0.4s",
+        "purpose": "Stop blaze on hover or focus-within. The only hover motion."
+      },
+      {
+        "name": "underline-hover",
+        "value": "text-decoration-thickness 1px to 2px",
+        "purpose": "Hover on every other link; no transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "46rem"
+      },
+      {
+        "name": "footer-wrap",
+        "value": "40rem"
+      },
+      {
+        "name": "tight-trail",
+        "value": "30rem"
+      }
+    ],
+    "focus": {
+      "value": "3px solid var(--blaze-yellow), offset 3px, radius 2px",
+      "purpose": "Global focus-visible ring."
+    }
+  },
+  "components": [
+    {
+      "name": "Trailhead Sign",
+      "kind": "card",
+      "refersTo": "sign-board",
+      "description": "The big painted park sign that introduces Jeff; reused for the 404 \"Trail closed\" sign.",
+      "html": "<div class=\"ds-sign\"><h1 class=\"ds-sign-name\">Jeff Saracco</h1><p class=\"ds-sign-text\">I make small games in Ithaca, NY.</p></div>",
+      "css": ".ds-sign { background: var(--wood); color: var(--routed); border-radius: 10px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.32); outline: 2px solid rgb(241 229 195 / 0.5); outline-offset: -10px; padding: clamp(1.5rem, 4vw, 3.25rem); display: grid; gap: 1.25rem; } .ds-sign-name { margin: 0; font: 800 clamp(3rem, 1.8rem + 5.2vw, 6rem) / 0.95 var(--font-sign); letter-spacing: -0.01em; } .ds-sign-text { margin: 0; max-width: 34ch; font: 500 1.3rem / 1.45 var(--font-sign); color: var(--routed-muted); }"
+    },
+    {
+      "name": "Finger-Post Navigation",
+      "kind": "nav",
+      "refersTo": "finger-post-arm",
+      "description": "Arrow-tipped arms on a darker upright; counts or an outward arrow in yellow.",
+      "html": "<nav class=\"ds-post\"><a class=\"ds-arm\" href=\"#\"><span class=\"ds-arm-label\">Games</span><span class=\"ds-arm-count\">3</span></a><a class=\"ds-arm\" href=\"#\"><span class=\"ds-arm-label\">Writing</span><span class=\"ds-arm-count\">6</span></a><a class=\"ds-arm\" href=\"#\"><span class=\"ds-arm-label\">itch.io</span><span class=\"ds-arm-out\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5 3h8v8M13 3 3 13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></a></nav>",
+      "css": ".ds-post { position: relative; display: grid; gap: 0.7rem; width: 19rem; padding: 0.5rem 0 3rem; } .ds-post::before { content: \"\"; position: absolute; left: 1.1rem; top: 0; bottom: 0; width: 1.4rem; border-radius: 4px 4px 0 0; background: var(--wood-dark); box-shadow: 0 6px 14px rgb(0 0 0 / 0.35); } .ds-arm { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.1rem; padding: 0.55rem 2.4rem 0.45rem 1.1rem; background: var(--wood); color: var(--routed); border-radius: 6px 0 0 6px; clip-path: polygon(0 0, calc(100% - 1.3rem) 0, 100% 50%, calc(100% - 1.3rem) 100%, 0 100%); text-decoration: none; font: 700 1.0625rem / 1 var(--font-sign); } .ds-arm:nth-child(even) { margin-left: 0.6rem; } .ds-arm:hover .ds-arm-label { text-decoration: underline; text-underline-offset: 0.2em; } .ds-arm:focus-visible { outline: 3px solid var(--blaze-yellow); outline-offset: 3px; } .ds-arm-count { color: var(--blaze-yellow); font-variant-numeric: tabular-nums; } .ds-arm-out { display: inline-flex; width: 0.95rem; height: 0.95rem; color: var(--blaze-yellow); } .ds-arm-out svg { width: 100%; height: 100%; }"
+    },
+    {
+      "name": "Section Plank",
+      "kind": "custom",
+      "refersTo": "section-plank",
+      "description": "Small board with a blaze and a section heading, hung over the trail line.",
+      "html": "<div class=\"ds-plank\"><span class=\"ds-blaze\"></span><h2 class=\"ds-plank-title\">Games</h2></div>",
+      "css": ".ds-plank { display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.75rem 1.5rem 0.65rem 0.825rem; background: var(--wood); color: var(--routed); border-radius: 10px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.32); } .ds-plank-title { margin: 0; padding-top: 0.12em; font: 800 1.75rem / 1 var(--font-sign); } .ds-blaze { display: inline-block; width: 0.7rem; height: 1.4rem; border-radius: 2px; background: var(--blaze-yellow); box-shadow: 0 1px 2px rgb(0 0 0 / 0.4); }"
+    },
+    {
+      "name": "Trail Blazes",
+      "kind": "custom",
+      "refersTo": "blaze-games",
+      "description": "The three section paints: yellow games, white main trail, blue writing.",
+      "html": "<div class=\"ds-blazes\"><span class=\"ds-blaze ds-blaze-yellow\"></span><span class=\"ds-blaze ds-blaze-white\"></span><span class=\"ds-blaze ds-blaze-blue\"></span></div>",
+      "css": ".ds-blazes { display: flex; gap: 1rem; padding: 1rem; background: var(--ground); } .ds-blaze { display: inline-block; width: 0.7rem; height: 1.4rem; border-radius: 2px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.4); } .ds-blaze-yellow { background: var(--blaze-yellow); } .ds-blaze-white { background: var(--blaze-white); } .ds-blaze-blue { background: var(--blaze-blue); }"
+    },
+    {
+      "name": "Game Stop",
+      "kind": "card",
+      "refersTo": "cover-notice",
+      "description": "A trail stop: enlarged blaze on the line, cover posted on cream, title, genre, blurb, play link. Hover repaints the blaze.",
+      "html": "<div class=\"ds-stop\"><span class=\"ds-stop-blaze\"></span><div class=\"ds-notice\"><div class=\"ds-cover\"></div></div><div class=\"ds-stop-text\"><h3 class=\"ds-stop-title\">Dungeon Slug</h3><p class=\"ds-genre\">Action</p><p class=\"ds-blurb\">A sword-wielding slug fights through waves of blobs, knights, wizards, jesters and kings.</p><a class=\"ds-play\" href=\"#\">Play on itch.io <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5 3h8v8M13 3 3 13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a></div></div>",
+      "css": ".ds-stop { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; align-items: center; padding-left: 3rem; background: var(--ground); color: var(--ground-text); } .ds-stop-blaze { position: absolute; left: 0.5rem; top: 1.5rem; width: 1rem; height: 2rem; border-radius: 2px; background: var(--blaze-yellow); box-shadow: 0 1px 2px rgb(0 0 0 / 0.4); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s; } .ds-stop:hover .ds-stop-blaze, .ds-stop:focus-within .ds-stop-blaze { transform: scaleY(1.35); filter: brightness(1.18); } .ds-notice { background: var(--routed); padding: clamp(0.4rem, 1vw, 0.65rem); border-radius: 3px; box-shadow: 0 10px 24px rgb(0 0 0 / 0.4); } .ds-cover { aspect-ratio: 630 / 500; background: #6b5a8a; } .ds-stop-text { display: grid; gap: 0.6rem; justify-items: start; } .ds-stop-title { margin: 0; font: 800 clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem) / 1 var(--font-sign); color: #fff; } .ds-genre { margin: 0; font: 700 0.875rem / 1 var(--font-sign); color: var(--blaze-yellow); letter-spacing: 0.05em; text-transform: uppercase; } .ds-blurb { margin: 0.25rem 0 0.75rem; max-width: 38ch; font: 400 1.3rem / 1.5 var(--font-read); } .ds-play { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.1rem 0.65rem; background: var(--wood); color: var(--routed); border-radius: 10px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.32); font: 700 1.0625rem / 1 var(--font-sign); text-decoration: none; } .ds-play svg { width: 0.9rem; height: 0.9rem; color: var(--blaze-yellow); } .ds-play:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-play:focus-visible { outline: 3px solid var(--blaze-yellow); outline-offset: 3px; }"
+    },
+    {
+      "name": "Play Link",
+      "kind": "button",
+      "refersTo": "play-link",
+      "description": "Small brown board that links out to itch.io; the primary action at each game stop.",
+      "html": "<a class=\"ds-play\" href=\"#\">Play on itch.io <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5 3h8v8M13 3 3 13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-play { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.1rem 0.65rem; background: var(--wood); color: var(--routed); border-radius: 10px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.32); font: 700 1.0625rem / 1 var(--font-sign); text-decoration: none; } .ds-play svg { width: 0.9rem; height: 0.9rem; color: var(--blaze-yellow); } .ds-play:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-play:focus-visible { outline: 3px solid var(--blaze-yellow); outline-offset: 3px; }"
+    },
+    {
+      "name": "Post Row",
+      "kind": "custom",
+      "refersTo": "post-row",
+      "description": "Writing list entry: serif title with blue-tinted underline, year caption, dashed divider.",
+      "html": "<ol class=\"ds-posts\"><li><a href=\"#\">Happy (git) Trees</a><time>2014</time></li><li><a href=\"#\">Homemade Glazed Donuts</a><time>2020</time></li></ol>",
+      "css": ".ds-posts { list-style: none; margin: 0; padding: 0 1rem; background: var(--ground); } .ds-posts li { display: flex; align-items: baseline; gap: 1rem; padding-block: 0.85rem; border-bottom: 1px dashed rgb(201 185 138 / 0.35); } .ds-posts a { flex: 1; font: 600 1.3rem / 1.3 var(--font-read); color: var(--ground-text); text-underline-offset: 0.2em; text-decoration-thickness: 1px; text-decoration-color: rgb(91 149 219 / 0.7); } .ds-posts a:hover { color: #fff; text-decoration-color: var(--blaze-blue); text-decoration-thickness: 2px; } .ds-posts a:focus-visible { outline: 3px solid var(--blaze-yellow); outline-offset: 3px; } .ds-posts time { font: 600 0.875rem / 1 var(--font-sign); font-variant-numeric: tabular-nums; color: var(--ground-muted); }"
+    },
+    {
+      "name": "Reading Sheet",
+      "kind": "card",
+      "refersTo": "reading-sheet",
+      "description": "Plain light paper for post bodies, with a blue-blazed date line.",
+      "html": "<article class=\"ds-sheet\"><h1 class=\"ds-sheet-title\">Happy (git) Trees</h1><p class=\"ds-meta\"><span class=\"ds-meta-blaze\"></span>December 4, 2014</p><p class=\"ds-prose\">We all know Bob Ross and his fascination with <a href=\"#\">Happy Little Trees</a>.</p></article>",
+      "css": ".ds-sheet { max-width: 48rem; background: var(--paper); color: var(--ink); border-radius: 4px; padding: clamp(1.5rem, 5vw, 3.5rem); box-shadow: 0 14px 30px rgb(0 0 0 / 0.35); } .ds-sheet-title { margin: 0; font: 800 clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem) / 1.05 var(--font-sign); letter-spacing: -0.01em; } .ds-meta { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; font: 600 0.875rem / 1 var(--font-sign); color: var(--ink-muted); } .ds-meta-blaze { width: 0.45rem; height: 0.9rem; border-radius: 2px; background: var(--blaze-blue); } .ds-prose { margin-top: 2rem; max-width: 68ch; font: 400 1.125rem / 1.7 var(--font-read); } .ds-prose a { color: var(--link-on-paper); text-underline-offset: 0.2em; } .ds-prose a:hover { text-decoration-thickness: 2px; } .ds-prose a:focus-visible { outline: 3px solid var(--blaze-yellow); outline-offset: 3px; }"
+    },
+    {
+      "name": "Inner-Page Header",
+      "kind": "nav",
+      "refersTo": "home-marker",
+      "description": "Small brown home marker back to the trailhead, plus plain Games and Writing links.",
+      "html": "<header class=\"ds-mini\"><a class=\"ds-home\" href=\"#\">Jeff Saracco</a><nav class=\"ds-mini-nav\"><a href=\"#\">Games</a><a href=\"#\">Writing</a></nav></header>",
+      "css": ".ds-mini { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1rem; background: var(--ground); color: var(--ground-text); } .ds-home { display: inline-flex; padding: 0.6rem 1.1rem 0.5rem 0.9rem; background: var(--wood); color: var(--routed); border-radius: 10px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.32); text-decoration: none; font: 800 1.0625rem / 1 var(--font-sign); } .ds-mini-nav { display: flex; gap: 1.5rem; font: 700 1.0625rem / 1 var(--font-sign); } .ds-mini-nav a { color: inherit; text-decoration: none; text-underline-offset: 0.2em; } .ds-mini-nav a:hover, .ds-home:hover { text-decoration: underline; } .ds-mini a:focus-visible { outline: 3px solid var(--blaze-yellow); outline-offset: 3px; }"
+    },
+    {
+      "name": "End of Trail",
+      "kind": "nav",
+      "refersTo": "home-marker",
+      "description": "Footer sign with a white blaze, followed by outbound links and the copyright caption.",
+      "html": "<footer class=\"ds-end\"><div class=\"ds-end-sign\"><span class=\"ds-end-blaze\"></span>End of trail</div><nav class=\"ds-end-nav\"><a href=\"#\">Games on itch.io</a><a href=\"#\">GitHub</a></nav></footer>",
+      "css": ".ds-end { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding: 2rem 1rem; background: var(--ground); color: var(--ground-text); } .ds-end-sign { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.2rem; background: var(--wood); color: var(--routed); border-radius: 10px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.32); font: 800 1.0625rem / 1 var(--font-sign); text-transform: uppercase; letter-spacing: 0.06em; } .ds-end-blaze { width: 0.7rem; height: 1.4rem; border-radius: 2px; background: var(--blaze-white); box-shadow: 0 1px 2px rgb(0 0 0 / 0.4); } .ds-end-nav { display: flex; gap: 0.5rem 1.5rem; font: 600 1.0625rem / 1.2 var(--font-sign); } .ds-end-nav a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; } .ds-end-nav a:hover { text-decoration-thickness: 2px; } .ds-end-nav a:focus-visible { outline: 3px solid var(--blaze-yellow); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gorge Trailhead",
+    "overview": "The site is a trailhead in an Ithaca state park. A big painted park sign introduces Jeff, a finger-post beside it points to the destinations, and a dashed white trail runs down the left edge, past a painted blaze at each stop, to the writing and the end of the trail. Wayfinding is the whole metaphor. Section headings are small sign planks nailed at the trail edge, game covers are posted notices on cream backing, and posts are read on a plain sheet of light paper laid on the green ground.\n\nPaint is the material. Boards are flat painted brown with cream lettering. They have no wood grain, emboss, bevel or carved texture: a finish review rejected the CSS wood imitation, and routed (carved) lettering is a ceiling the build has not reached. The reading sheet is plain paper with no map character yet. Depth comes only from a soft drop shadow under each object, so the signs look set on the ground, not lit as interface panels.\n\nThe page is calm. One thing moves on load (the trail draws down from the sign), one thing reacts on hover (a stop's blaze repaints), and the rest only changes underline weight. Density is low and the column is generous, so it reads like a walk with stops rather than a grid of equal cards.",
+    "keyCharacteristics": [
+      "Hemlock-green ground under every page; brown painted boards with cream lettering for every sign-like element.",
+      "Painted trail blazes as section wayfinding: yellow for games, white for the main trail, blue for writing.",
+      "One dashed vertical trail line linking the stops on the homepage.",
+      "Overpass (a Highway Gothic relative) for every sign; Source Serif 4 for reading.",
+      "Flat paint plus soft ground shadows; no simulated material texture.",
+      "Motion limited to the trail draw on load and the blaze repaint on hover."
+    ],
+    "rules": [
+      {
+        "name": "The Blaze Code Rule",
+        "body": "A blaze's paint names its section: yellow for games, white for the main trail, work still being built and the end of the trail, blue for writing. Give every new section a blaze in one of these three paints. The code applies to the blaze rectangle only; yellow stays free to accent boards, focus and selection.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paint On Ground Rule",
+        "body": "Signs are brown with cream lettering, the ground is hemlock green, and long reading happens on light paper. Don't set long-form text directly on brown boards.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign Face Rule",
+        "body": "Everything painted on a board, and every heading, is set in Overpass. Source Serif appears only where someone reads continuous text or titles of things to read.",
+        "section": "typography"
+      },
+      {
+        "name": "The Standing Object Rule",
+        "body": "Shadows are cast by things that stand in the scene (boards, notices, the sheet, blazes) and stay constant. Text, rows and the trail line cast none.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build every sign-like element as a flat Painted Sign Brown board with Sign Cream lettering in Overpass and the board shadow.",
+      "Do mark each section with a painted blaze in its Blaze Code paint (yellow games, white main trail, blue writing).",
+      "Do keep hover to underline changes (1px underline thickening to 2px), with the stop-blaze repaint as the only hover motion.",
+      "Do put long reading on the Reading Paper sheet, capped at 68ch, in Source Serif 4.",
+      "Do frame game covers as cream-backed notices and keep pixel art rendered pixelated.",
+      "Do use the yellow 3px focus ring, offset 3px, on every interactive element."
+    ],
+    "donts": [
+      "Don't add wood grain, emboss, bevel, carved-letter or texture effects to boards; paint is flat by decision.",
+      "Don't add motion beyond the trail draw on load and the stop-blaze repaint, and keep both off under reduced motion.",
+      "Don't use a blaze in a paint that contradicts its section's code.",
+      "Don't add or remove shadows as a hover or state effect.",
+      "Don't set long-form text directly on brown boards; boards carry names, labels and short sign text."
+    ]
+  }
+}

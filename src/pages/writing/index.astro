@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import PostList from '../../components/PostList.astro';
+---
+
+<Base title="Writing · Jeff Saracco" description="Posts by Jeff Saracco on code, git, and donuts.">
+  <SiteHeader />
+  <main id="main" class="wrap">
+    <div class="board plank">
+      <span class="blaze blaze--blue" aria-hidden="true"></span>
+      <h1 class="routed">Writing</h1>
+    </div>
+    <PostList />
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  main {
+    padding-block: clamp(2rem, 5vw, 3.5rem) 1rem;
+  }
+
+  .plank {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 1.5rem 0.65rem 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 {
+    font-size: var(--step-2);
+    font-weight: 800;
+    line-height: 1;
+    padding-top: 0.12em;
+  }
+</style>

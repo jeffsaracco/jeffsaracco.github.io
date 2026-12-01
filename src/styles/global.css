@@ -1,0 +1,160 @@
+@import '@fontsource-variable/overpass';
+@import '@fontsource-variable/source-serif-4';
+
+/* A gorge trailhead: hemlock-green ground, routed wooden signs, painted blazes. */
+:root {
+  --ground: #1f3a2b;
+  --ground-text: #dfe6da;
+  --ground-muted: #a9bba9;
+
+  --wood: #5b3a23;
+  --wood-dark: #432a19;
+  --routed: #f1e5c3;
+  --routed-muted: #d8c9a2;
+
+  --blaze-yellow: #e8b931;
+  --blaze-blue: #5b95db;
+  --blaze-white: #f4f3ec;
+
+  --paper: #eef0e7;
+  --ink: #1c2a21;
+  --ink-muted: #4b5a50;
+  --link-on-paper: #22578f;
+
+  --font-sign: 'Overpass Variable', 'Overpass', 'Helvetica Neue', Arial, sans-serif;
+  --font-read: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.75rem;
+  --step-3: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --step-4: clamp(3rem, 1.8rem + 5.2vw, 6rem);
+
+  --gutter: clamp(1rem, 0.4rem + 3vw, 3rem);
+  --measure: 68ch;
+  --radius-sign: 10px;
+
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ground-text);
+  font: 400 var(--step-0) / 1.6 var(--font-read);
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blaze-yellow);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--blaze-yellow);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-sign);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: var(--gutter);
+  top: 1rem;
+  z-index: 10;
+  background: var(--routed);
+  color: var(--ink);
+  padding: 0.5rem 0.9rem;
+}
+
+/* A painted park sign: flat brown board, cream lettering. */
+.board {
+  background: var(--wood);
+  color: var(--routed);
+  border-radius: var(--radius-sign);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.32);
+}
+
+/* The routed border line that runs inside a park sign's edge. */
+.board--framed {
+  outline: 2px solid rgb(241 229 195 / 0.5);
+  outline-offset: -10px;
+}
+
+.routed {
+  font-family: var(--font-sign);
+  color: var(--routed);
+}
+
+/* A painted trail blaze: the 2x6 rectangle on a tree. */
+.blaze {
+  display: inline-block;
+  width: 0.7rem;
+  height: 1.4rem;
+  border-radius: 2px;
+  background: var(--blaze, var(--blaze-yellow));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  flex: none;
+}
+
+.blaze--blue {
+  --blaze: var(--blaze-blue);
+}
+
+.blaze--white {
+  --blaze: var(--blaze-white);
+}
+
+.wrap {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

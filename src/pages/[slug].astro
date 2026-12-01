@@ -1,0 +1,160 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date;
+const longDate = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={`${post.data.title} · Jeff Saracco`}>
+  <SiteHeader />
+  <main id="main" class="wrap">
+    <article class="sheet">
+      <header>
+        <h1>{post.data.title}</h1>
+        <p class="meta">
+          <span class="blaze blaze--blue" aria-hidden="true"></span>
+          <time datetime={date.toISOString().slice(0, 10)}>{longDate}</time>
+        </p>
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+    <p class="more"><a href="/writing/">More writing</a></p>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  main {
+    padding-block: clamp(1rem, 3vw, 2rem) 0;
+  }
+
+  /* The reading sheet: light paper posted at the trailhead. */
+  .sheet {
+    max-width: 48rem;
+    margin-inline: auto;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.35);
+  }
+
+  h1 {
+    font-size: var(--step-3);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1rem 0 0;
+    font: 600 var(--step--1) / 1 var(--font-sign);
+    color: var(--ink-muted);
+  }
+
+  .meta .blaze {
+    width: 0.45rem;
+    height: 0.9rem;
+  }
+
+  .prose {
+    margin-top: 2rem;
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  .prose :global(> * + *) {
+    margin-top: 1.1em;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin-bottom: 0;
+    max-width: var(--measure);
+  }
+
+  .prose :global(h1),
+  .prose :global(h2),
+  .prose :global(h3),
+  .prose :global(h4) {
+    margin-top: 2.2em;
+    font-family: var(--font-sign);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .prose :global(h1),
+  .prose :global(h2) {
+    font-size: var(--step-2);
+  }
+
+  .prose :global(h3),
+  .prose :global(h4) {
+    font-size: 1.3rem;
+  }
+
+  .prose :global(a) {
+    color: var(--link-on-paper);
+  }
+
+  .prose :global(img) {
+    display: block;
+    border-radius: 3px;
+  }
+
+  .prose :global(blockquote) {
+    margin-inline: 0;
+    padding-left: 1.2rem;
+    border-left: 1px solid var(--ink-muted);
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .prose :global(pre) {
+    padding: 1rem 1.2rem;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .prose :global(code) {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+
+  .prose :global(:not(pre) > code) {
+    background: rgb(28 42 33 / 0.08);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  .prose :global(::selection) {
+    background: var(--blaze-yellow);
+    color: var(--ink);
+  }
+
+  .more {
+    max-width: 48rem;
+    margin: 2rem auto 0;
+    font: 700 var(--step-0) / 1 var(--font-sign);
+  }
+</style>
