@@ -1,10 +1,13 @@
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
+import { hexoHeadingIds } from './src/hexo-heading-ids.mjs';
 
 export default defineConfig({
   site: 'https://jeffsaracco.com',
   trailingSlash: 'always',
   markdown: {
     shikiConfig: { theme: 'github-light' },
+    processor: satteri({ hastPlugins: [hexoHeadingIds] }),
   },
   redirects: {
     '/archives': '/writing/',

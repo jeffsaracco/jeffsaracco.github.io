@@ -30,7 +30,7 @@ const destinations = [
     <nav class="post" aria-label="On this site">
       {
         destinations.map((d) => (
-          <a class="board arm" href={d.href}>
+          <a class="arm" href={d.href}>
             <span class="routed arm-label">{d.label}</span>
             {d.external ? (
               <svg class="arm-out" viewBox="0 0 16 16" aria-label="opens another site" role="img">
@@ -173,10 +173,20 @@ const destinations = [
     gap: 1rem;
     min-height: 3.1rem;
     padding: 0.55rem 2.4rem 0.45rem 1.1rem;
-    border-radius: 6px 0 0 6px;
-    clip-path: polygon(0 0, calc(100% - 1.3rem) 0, 100% 50%, calc(100% - 1.3rem) 100%, 0 100%);
+    isolation: isolate;
     text-decoration: none;
     font: 700 var(--step-0) / 1 var(--font-sign);
+  }
+
+  /* The arrow-shaped board sits behind the link, so the clip never hides the focus ring. */
+  .arm::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--wood);
+    border-radius: 6px 0 0 6px;
+    clip-path: polygon(0 0, calc(100% - 1.3rem) 0, 100% 50%, calc(100% - 1.3rem) 100%, 0 100%);
   }
 
   .arm:nth-child(even) {
