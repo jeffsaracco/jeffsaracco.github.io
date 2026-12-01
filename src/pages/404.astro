@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+---
+
+<Base title="Page not found · Jeff Saracco">
+  <SiteHeader />
+  <main id="main" class="wrap">
+    <div class="board board--framed sign">
+      <h1 class="routed">Trail closed</h1>
+      <p class="routed">There’s no page at this address. It may have moved when the site was rebuilt.</p>
+    </div>
+    <p class="ways"><a href="/">Back to the trailhead</a><span class="sep" aria-hidden="true">·</span><a href="/writing/">All writing</a></p>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: clamp(2rem, 8vw, 6rem);
+  }
+
+  .sign {
+    max-width: 36rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    display: grid;
+    gap: 1rem;
+  }
+
+  h1 {
+    font-size: var(--step-3);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .sign p {
+    margin: 0;
+    font: 500 var(--step-1) / 1.45 var(--font-sign);
+    color: var(--routed-muted);
+  }
+
+  .sep {
+    margin-inline: 0.5em;
+  }
+
+  .ways {
+    margin-top: 1.5rem;
+    font: 700 var(--step-0) / 1.4 var(--font-sign);
+  }
+</style>

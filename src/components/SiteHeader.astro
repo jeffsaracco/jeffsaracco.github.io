@@ -1,0 +1,58 @@
+---
+// The small trail marker used on inner pages: back to the trailhead, plus the writing index.
+---
+
+<header class="mini wrap">
+  <a class="board home" href="/">
+    <span class="emblem" aria-hidden="true"></span>
+    <span class="routed">Jeff Saracco</span>
+  </a>
+  <nav aria-label="Site">
+    <a href="/#games">Games</a>
+    <a href="/writing/">Writing</a>
+  </nav>
+</header>
+
+<style>
+  .mini {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 1.1rem 0.5rem 0.9rem;
+    text-decoration: none;
+    font: 800 var(--step-0) / 1 var(--font-sign);
+  }
+
+  .home .routed {
+    padding-top: 0.1em;
+  }
+
+  .emblem {
+    width: 1.6rem;
+    aspect-ratio: 480 / 450;
+    background: var(--routed);
+    mask: url('/images/logo.png') center / contain no-repeat;
+  }
+
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    font: 700 var(--step-0) / 1 var(--font-sign);
+  }
+
+  nav a {
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+  }
+</style>

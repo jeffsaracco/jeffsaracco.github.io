@@ -1,0 +1,65 @@
+---
+import { githubProfile, itchProfile } from '../data/games';
+---
+
+<footer class="end wrap">
+  <div class="board end-sign">
+    <span class="blaze blaze--white" aria-hidden="true"></span>
+    <span class="routed">End of trail</span>
+  </div>
+  <nav aria-label="Elsewhere">
+    <a href={itchProfile}>Games on itch.io</a>
+    <a href={githubProfile}>GitHub</a>
+    <a href="/writing/">All writing</a>
+  </nav>
+  <p>© {new Date().getFullYear()} Jeff Saracco<span class="sep" aria-hidden="true">·</span>Ithaca, NY</p>
+</footer>
+
+<style>
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding-block: 4rem 3rem;
+  }
+
+  .end-sign {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.2rem;
+    font: 800 var(--step-0) / 1 var(--font-sign);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .end-sign .routed {
+    padding-top: 0.15em;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font: 600 var(--step-0) / 1.2 var(--font-sign);
+  }
+
+  p {
+    margin: 0;
+    margin-left: auto;
+    font: 400 var(--step--1) / 1.4 var(--font-sign);
+    color: var(--ground-muted);
+  }
+
+  .sep {
+    margin-inline: 0.45em;
+  }
+
+  @media (max-width: 40rem) {
+    p {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>

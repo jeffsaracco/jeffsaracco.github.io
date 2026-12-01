@@ -1,15 +1,27 @@
 jeffsaracco.com
 ====
 
-This site is generated using [Hexo](https://hexo.io/). 
+Built with [Astro](https://astro.build/). Pushing to `master` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy.yml`).
 
-To add a new post:
-* checkout the repo
-* checkout the `hexo` branch
-* `hexo new <post title>`
-* Edit post
-* commit the changes
-* run `hexo -g deploy` to generate the new site then deploy
-* commit any changes that creates
-* ???
-* profit
+```sh
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static site in dist/
+```
+
+## Add a post
+
+Drop a Markdown file in `src/content/posts/`. The file name is the URL (`my-post.md` is served at `/my-post/`).
+
+```markdown
+---
+title: My post
+date: 2026-12-01
+---
+
+Text goes here.
+```
+
+## Add a game
+
+Put its itch cover (630x500) in `public/images/games/` and add an entry to `released` in `src/data/games.ts`. Projects that aren't out yet go in `workshop` in the same file.
