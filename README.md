@@ -24,4 +24,4 @@ Text goes here.
 
 ## Add a game
 
-Put its itch cover (630x500) in `public/images/games/` and add an entry to `released` in `src/data/games.ts`. Projects that aren't out yet go in `workshop` in the same file.
+Put a 630x500 cover (itch's cover image works) in `public/images/games/` and add an entry to `released` in `src/data/games.ts`. Projects that aren't out yet go in `workshop` in the same file.
