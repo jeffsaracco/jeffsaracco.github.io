@@ -599,11 +599,11 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
 
   addEventListener("keydown", (e) => {
     keys[e.code] = true;
+    if (e.code === "KeyM" && !e.repeat && startEl.hidden) { const m = sfx.toggle(); if (m !== undefined) termShow(["> AUDIO " + (m ? "MUTED" : "ONLINE")]); }
     if (isPaused()) return;
     if (intro.active && e.code === "Enter") intro.finish();
     if (started && !e.repeat) {
       if (e.code === "KeyF") hack();
-      if (e.code === "KeyM") { const m = sfx.toggle(); if (m !== undefined) termShow(["> AUDIO " + (m ? "MUTED" : "ONLINE")]); }
       if (/^[a-z]$/i.test(e.key)) { typed = (typed + e.key.toUpperCase()).slice(-13); if (typed === "HACKTHEPLANET") { typed = ""; party(); } }
     } if (["Space", "KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code) && started) e.preventDefault(); });
   addEventListener("keyup", (e) => { keys[e.code] = false; });
