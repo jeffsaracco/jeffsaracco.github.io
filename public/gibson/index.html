@@ -47,7 +47,7 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
 #start .box { text-align: center; display: grid; gap: 18px; justify-items: center; }
 #start h1 { margin: 0; font-family: var(--display); font-size: clamp(28px, 6vw, 64px); letter-spacing: 0.35em; padding-left: 0.35em; color: #fff; text-shadow: 0 0 18px var(--cyan), 0 0 42px var(--violet); text-wrap: balance; }
 #start .sub { color: var(--cyan); letter-spacing: 0.3em; font-size: 13px; text-transform: uppercase; }
-#start .go { margin-top: 8px; border: 1px solid var(--cyan); padding: 10px 22px; font-size: 15px; letter-spacing: 0.2em; color: #fff; background: rgba(47, 214, 255, 0.08); box-shadow: 0 0 18px rgba(47, 214, 255, 0.35) inset; animation: pulse 1.6s ease-in-out infinite; }
+#start .go { font: inherit; cursor: pointer; margin-top: 8px; border: 1px solid var(--cyan); padding: 10px 22px; font-size: 15px; letter-spacing: 0.2em; color: #fff; background: rgba(47, 214, 255, 0.08); box-shadow: 0 0 18px rgba(47, 214, 255, 0.35) inset; animation: pulse 1.6s ease-in-out infinite; }
 #start .keys { display: grid; grid-template-columns: auto auto; gap: 4px 18px; font-size: 13px; color: var(--ice); text-align: left; }
 #start .keys b { color: #fff; font-weight: normal; border: 1px solid var(--dim); padding: 0 6px; }
 @keyframes pulse { 50% { box-shadow: 0 0 30px rgba(47, 214, 255, 0.6) inset; } }
@@ -83,7 +83,7 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
       <b>ESC</b><span>pause</span>
       <b>ENTER</b><span>skip the intro ride</span>
     </div>
-    <div class="go" id="go">CLICK TO JACK IN</div>
+    <button class="go" id="go" type="button" autofocus>CLICK TO JACK IN</button>
   </div>
 </div>
 
@@ -589,7 +589,8 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
   const state = { pos: new THREE.Vector3(0, 14, 9 * CZ + 80), yaw: 0, pitch: -0.05 };
   const vel = new THREE.Vector3();
   const keys = {};
-  let locked = false, dragging = false, started = false;
+  let locked = false, dragging = false, started = false, everLocked = false;
+  const isPaused = () => everLocked && !locked;
 
   function restore(data) {
     if (data && data.pos) { state.pos.fromArray(data.pos); state.yaw = data.yaw; state.pitch = data.pitch; }
@@ -598,6 +599,7 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
 
   addEventListener("keydown", (e) => {
     keys[e.code] = true;
+    if (isPaused()) return;
     if (intro.active && e.code === "Enter") intro.finish();
     if (started && !e.repeat) {
       if (e.code === "KeyF") hack();
@@ -609,7 +611,7 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
 
   const startEl = document.getElementById("start");
   const modeEl = document.getElementById("mode");
-  function setMode() { modeEl.textContent = intro.active ? "ESTABLISHING LINK… ENTER SKIPS" : locked ? "LINK ESTABLISHED" : (started ? "LINK PAUSED · CLICK" : "LINK IDLE"); }
+  function setMode() { modeEl.textContent = isPaused() ? "LINK PAUSED · CLICK" : intro.active ? "ESTABLISHING LINK… ENTER SKIPS" : locked ? "LINK ESTABLISHED" : (started ? "LINK PAUSED · CLICK" : "LINK IDLE"); }
 
   startEl.addEventListener("click", () => {
     startEl.hidden = true;
@@ -622,14 +624,16 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
     setMode();
   });
   canvas.addEventListener("click", () => {
-    if (!started || locked) return;
+    if ((!started && !intro.active) || locked) return;
     try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
   });
   document.addEventListener("pointerlockchange", () => {
     locked = document.pointerLockElement === canvas;
+    if (locked) everLocked = true;
+    else if (everLocked) { for (const k in keys) keys[k] = false; dragging = false; }
     setMode();
   });
-  canvas.addEventListener("mousedown", () => { if (locked) hack(); else dragging = true; });
+  canvas.addEventListener("mousedown", () => { if (locked) hack(); else if (!isPaused()) dragging = true; });
   addEventListener("mouseup", () => { dragging = false; });
   addEventListener("mousemove", (e) => {
     if (!started) return;
@@ -791,7 +795,8 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
     const dt = Math.min(clock.getDelta(), 0.05);
     shared.uTime.value += dt;
 
-    if (intro.active) intro.update(dt);
+    if (isPaused()) { /* frozen: scene still renders, nothing moves */ }
+    else if (intro.active) intro.update(dt);
     else {
     camera.rotation.set(state.pitch, state.yaw, 0, "YXZ");
     camera.getWorldDirection(fwd);
