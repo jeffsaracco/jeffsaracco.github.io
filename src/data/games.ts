@@ -2,6 +2,14 @@
 // public/images/games/ and add an entry here. `play` is the button text.
 export const released = [
   {
+    title: 'Hack the Gibson',
+    blurb: "Ride a circuit tunnel into a 90s-movie supercomputer, then fly between glowing glass towers full of very important files. Desktop only: WASD to fly, mouse to look, click to hack.",
+    genre: '3D toy',
+    url: '/gibson/',
+    play: 'Play in your browser',
+    cover: '/images/games/gibson.jpg',
+  },
+  {
     title: 'Shifting Tides',
     blurb: 'Crabs can swim. This one would rather not. Beat the tide home to the sandcastle, one step at a time. Made for GitHub Game Off 2026.',
     genre: 'Puzzle',

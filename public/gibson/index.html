@@ -1,0 +1,845 @@
+<title>Gibson Fly-Through</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syncopate:wght@700&display=swap">
+<style>
+/* Layout: full-bleed WebGL canvas, HUD pinned to corners, click-to-start overlay. Single dark look by choice. */
+:root {
+  --void: #01020a;
+  --ice: #8ff3ff;
+  --cyan: #2fd6ff;
+  --violet: #6a4dff;
+  --dim: #3a6b8a;
+  --hot: #ff5fd2;
+  --panel: rgba(2, 10, 24, 0.72);
+  --mono: "Share Tech Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display: "Syncopate", "Arial Black", Impact, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--void); color: var(--ice); overflow: hidden; font-family: var(--mono); }
+canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+.hud { position: fixed; pointer-events: none; font-size: 13px; line-height: 1.5; letter-spacing: 0.04em; text-shadow: 0 0 6px rgba(47, 214, 255, 0.7); }
+.hud.tl { top: calc(14px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); }
+.hud.tr { top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); text-align: right; }
+.hud.bl { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); color: var(--dim); }
+.hud .k { color: var(--dim); }
+.hud .v { color: var(--ice); font-variant-numeric: tabular-nums; }
+.lock { margin-top: 6px; padding: 6px 10px; border: 1px solid rgba(47, 214, 255, 0.35); background: var(--panel); max-width: min(420px, 80vw); }
+.lock .file { color: #fff; word-break: break-all; }
+.cross { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; pointer-events: none; opacity: 0.7; }
+.cross::before, .cross::after { content: ""; position: absolute; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+.cross::before { left: 8px; top: 0; width: 2px; height: 18px; }
+.cross::after { top: 8px; left: 0; height: 2px; width: 18px; }
+.cross.on { opacity: 1; transform: rotate(45deg) scale(1.3); transition: transform 0.15s; }
+.cross.on::before, .cross.on::after { background: var(--hot); box-shadow: 0 0 8px var(--hot); }
+#term { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(44px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 32px)); padding: 10px 12px; background: var(--panel); border: 1px solid rgba(255, 95, 210, 0.5); box-shadow: 0 0 24px rgba(255, 95, 210, 0.25); font-size: 13px; line-height: 1.55; color: var(--ice); pointer-events: none; }
+#term .ok { color: var(--hot); text-shadow: 0 0 8px var(--hot); }
+#term .q { color: #fff; }
+#egg { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
+#egg span { font-family: var(--display); font-size: clamp(32px, 8vw, 110px); color: #fff; letter-spacing: 0.12em; text-align: center; text-wrap: balance; text-shadow: 3px 0 0 var(--hot), -3px 0 0 var(--cyan), 0 0 40px var(--violet); animation: glitch 0.18s steps(2) infinite; }
+@keyframes glitch { 0% { transform: translate(0, 0) skewX(0); } 50% { transform: translate(-4px, 2px) skewX(-6deg); } 100% { transform: translate(3px, -1px) skewX(4deg); } }
+@media (prefers-reduced-motion: reduce) { #egg span { animation: none; } }
+
+#start { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(1, 2, 10, 0.35), rgba(1, 2, 10, 0.88)); cursor: pointer; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#start .box { text-align: center; display: grid; gap: 18px; justify-items: center; }
+#start h1 { margin: 0; font-family: var(--display); font-size: clamp(28px, 6vw, 64px); letter-spacing: 0.35em; padding-left: 0.35em; color: #fff; text-shadow: 0 0 18px var(--cyan), 0 0 42px var(--violet); text-wrap: balance; }
+#start .sub { color: var(--cyan); letter-spacing: 0.3em; font-size: 13px; text-transform: uppercase; }
+#start .go { font: inherit; cursor: pointer; margin-top: 8px; border: 1px solid var(--cyan); padding: 10px 22px; font-size: 15px; letter-spacing: 0.2em; color: #fff; background: rgba(47, 214, 255, 0.08); box-shadow: 0 0 18px rgba(47, 214, 255, 0.35) inset; animation: pulse 1.6s ease-in-out infinite; }
+#start .keys { display: grid; grid-template-columns: auto auto; gap: 4px 18px; font-size: 13px; color: var(--ice); text-align: left; }
+#start .keys b { color: #fff; font-weight: normal; border: 1px solid var(--dim); padding: 0 6px; }
+@keyframes pulse { 50% { box-shadow: 0 0 30px rgba(47, 214, 255, 0.6) inset; } }
+@media (prefers-reduced-motion: reduce) { #start .go { animation: none; } }
+</style>
+
+<canvas id="gl"></canvas>
+<div class="cross"></div>
+
+<div class="hud tl">
+  <div><span class="k">NODE </span><span class="v">GIBSON-01 // MAINFRAME</span></div>
+  <div><span class="k">POS  </span><span class="v" id="pos">0 0 0</span></div>
+  <div><span class="k">SPD  </span><span class="v" id="spd">0</span></div>
+  <div><span class="k">PWND </span><span class="v" id="pwnd">0</span></div>
+  <div class="lock" id="lock"><div class="k">NEAREST TOWER</div><div class="file" id="lockfile">scanning…</div><div class="k" id="lockmeta"></div></div>
+</div>
+<div class="hud tr"><div><span class="k">FPS </span><span class="v" id="fps">--</span></div><div class="k" id="mode">LINK IDLE</div></div>
+<div class="hud bl">WASD fly · MOUSE look · SPACE up · C down · SHIFT boost · CLICK or F hack · M mute · ESC pause</div>
+<div id="term" hidden></div>
+<div id="egg" hidden><span>HACK THE PLANET!</span></div>
+
+<div id="start">
+  <div class="box">
+    <div class="sub">Secure terminal 23 · Ellingson-free since 1995</div>
+    <h1>GIBSON</h1>
+    <div class="keys">
+      <b>W A S D</b><span>fly where you look</span>
+      <b>MOUSE</b><span>look around</span>
+      <b>SPACE / C</b><span>rise / sink</span>
+      <b>SHIFT</b><span>boost</span>
+      <b>CLICK / F</b><span>hack the tower in your sights</span>
+      <b>M</b><span>mute the hum</span>
+      <b>ESC</b><span>pause</span>
+      <b>ENTER</b><span>skip the intro ride</span>
+    </div>
+    <button class="go" id="go" type="button" autofocus>CLICK TO JACK IN</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- deterministic random so the city is the same every visit ----------
+  let seed = 1995;
+  function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  function pick(a) { return a[Math.floor(rand() * a.length)]; }
+  function ri(a, b) { return Math.floor(a + rand() * (b - a + 1)); }
+  function hex(n) { let s = ""; for (let i = 0; i < n; i++) s += "0123456789ABCDEF"[ri(0, 15)]; return s; }
+
+  // ---------- the funny file system ----------
+  const FILES = [
+    "garbage.dat", "not_a_virus.exe", "payroll_FINAL_v3_REAL.xls", "passwords.txt.bak", "kernel_panic.log",
+    "coffee_machine_fw.bin", "y2k_fix_DO_NOT_TOUCH.sys", "mom_bday_reminder.ics", "rollerblade_specs.doc",
+    "hack_the_planet.txt", "modem_noises.wav", "floppy_disk_37_of_112.img", "screensaver_flying_toasters.scr",
+    "ceo_golf_scores.xls", "totally_legit_invoice.pdf", "trash_can_overflow.tmp", "neon_budget_1995.xls",
+    "core_dump_monday.core", "cookie_recipe_classified.txt", "free_ram_download.exe", "dial_up_tones.mid",
+    "elevator_music.mod", "readme_PLEASE.txt", "worm_food.bin", "printer_on_fire.log", "mainframe_lunch_menu.txt",
+    "sysop_diary.enc", "aol_cd_collection.iso", "turbo_button.drv", "cd_rom_tray_cupholder.inf",
+    "bbs_highscores.dat", "keyboard_crumbs.db", "beige_box_inventory.csv", "token_ring_of_power.cfg",
+    "do_not_open.zip", "open_this_instead.zip", "pager_messages.txt", "lan_party_rsvp.txt", "boss_key.com",
+    "swap_meet_receipts.txt", "infinite_loop.bas", "self_destruct.bat", "undo_self_destruct.bat"
+  ];
+  const DIRS = ["/gibson/vol1/finance", "/gibson/vol2/hr/secret", "/gibson/vol3/sys", "/gibson/vol4/tmp",
+    "/gibson/root/core", "/gibson/vol5/legal/shred", "/gibson/vol6/marketing", "/gibson/vol7/garbage",
+    "/gibson/net/dialup", "/gibson/vol8/backups/old/older", "/gibson/vol9/kernel"];
+  const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+  // ---------- text atlases: the "files on glass" ----------
+  const TW = 512, TH = 1024;
+  function textCanvas() {
+    const c = document.createElement("canvas"); c.width = TW; c.height = TH;
+    const g = c.getContext("2d");
+    g.fillStyle = "#000"; g.fillRect(0, 0, TW, TH);
+    let y = 8;
+    while (y < TH - 10) {
+      const t = rand();
+      if (t < 0.12) {           // directory header, inverse video
+        g.font = "bold 26px monospace";
+        const dir = pick(DIRS).toUpperCase();
+        g.fillStyle = "rgba(255,255,255,0.95)"; g.fillRect(8, y, TW - 16, 32);
+        g.fillStyle = "#000"; g.fillText("DIR " + dir, 16, y + 25);
+        y += 42;
+      } else if (t < 0.52) {    // file listing block
+        g.font = "17px monospace";
+        const n = ri(4, 12);
+        for (let i = 0; i < n && y < TH - 10; i++) {
+          const a = 0.35 + rand() * 0.55;
+          const line = (rand() < 0.5 ? "-rwxr-x--- " : "-rw-r--r-- ") + String(ri(512, 999999)).padStart(7, " ") + " " +
+            pick(MONTHS) + " " + String(ri(1, 28)).padStart(2, "0") + " " + pick(FILES);
+          if (rand() < 0.08) { g.fillStyle = "rgba(255,255,255,0.9)"; g.fillRect(8, y, TW - 16, 21); g.fillStyle = "#000"; }
+          else g.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")";
+          g.fillText(line, 12, y + 16);
+          y += 21;
+        }
+        y += 10;
+      } else if (t < 0.74) {    // hex dump
+        g.font = "15px monospace";
+        const n = ri(4, 10);
+        for (let i = 0; i < n && y < TH - 10; i++) {
+          g.fillStyle = "rgba(255,255,255," + (0.2 + rand() * 0.35).toFixed(2) + ")";
+          let s = "0x" + hex(6) + ":";
+          for (let k = 0; k < 8; k++) s += " " + hex(2) + hex(2);
+          g.fillText(s, 12, y + 14);
+          y += 18;
+        }
+        y += 10;
+      } else if (t < 0.92) {    // memory map blocks (the chunky look from the film)
+        const rows = ri(2, 5), cols = ri(6, 14);
+        const bw = (TW - 24) / cols;
+        for (let r = 0; r < rows; r++) {
+          for (let k = 0; k < cols; k++) {
+            if (rand() < 0.35) continue;
+            g.fillStyle = "rgba(255,255,255," + (0.15 + rand() * 0.6).toFixed(2) + ")";
+            g.fillRect(12 + k * bw, y, bw * (0.5 + rand() * 0.45), 12);
+          }
+          y += 17;
+        }
+        y += 12;
+      } else {                  // big file name
+        g.font = "bold 30px monospace";
+        g.fillStyle = "rgba(255,255,255,0.85)";
+        g.fillText(pick(FILES).toUpperCase(), 12, y + 30);
+        y += 46;
+      }
+    }
+    // faint vertical rule lines for the glass "frame"
+    g.fillStyle = "rgba(255,255,255,0.25)"; g.fillRect(0, 0, 3, TH); g.fillRect(TW - 3, 0, 3, TH);
+    return c;
+  }
+
+  // ---------- circuit floor ----------
+  function circuitCanvas() {
+    const S = 2048, c = document.createElement("canvas"); c.width = S; c.height = S;
+    const g = c.getContext("2d");
+    g.fillStyle = "#03030d"; g.fillRect(0, 0, S, S);
+    const G = 16; // trace grid
+    const snap = (v) => Math.round(v / G) * G;
+    function drawPath(pts, w, col, blur) {
+      for (let ox = -S; ox <= S; ox += S) for (let oy = -S; oy <= S; oy += S) {
+        g.save(); g.translate(ox, oy);
+        g.strokeStyle = col; g.lineWidth = w; g.lineJoin = "miter"; g.lineCap = "square";
+        g.shadowColor = col; g.shadowBlur = blur;
+        g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.stroke();
+        const e = pts[pts.length - 1];
+        g.fillStyle = col; g.fillRect(e[0] - w * 1.6, e[1] - w * 1.6, w * 3.2, w * 3.2);
+        g.restore();
+      }
+    }
+    // bus bundles: parallel traces that turn together
+    for (let b = 0; b < 70; b++) {
+      const lanes = ri(2, 6), w = pick([3, 4, 6]), gap = w * 3;
+      let x = snap(rand() * S), y = snap(rand() * S), horiz = rand() < 0.5;
+      const seg = [[x, y]];
+      for (let s = 0; s < ri(2, 5); s++) {
+        const len = snap(80 + rand() * 520) * (rand() < 0.5 ? -1 : 1);
+        if (horiz) x += len; else y += len;
+        seg.push([x, y]); horiz = !horiz;
+      }
+      const a = (0.45 + rand() * 0.5).toFixed(2);
+      const col = rand() < 0.85 ? "rgba(98,70,255," + a + ")" : "rgba(60,150,255," + a + ")";
+      for (let l = 0; l < lanes; l++) {
+        const off = l * gap;
+        drawPath(seg.map((p) => [p[0] + off, p[1] + off]), w, col, 10);
+      }
+    }
+    // chip pads
+    for (let i = 0; i < 40; i++) {
+      const x = snap(rand() * S), y = snap(rand() * S), w = ri(3, 8) * G, h = ri(2, 5) * G;
+      g.strokeStyle = "rgba(110,85,255,0.7)"; g.lineWidth = 3; g.shadowColor = "#6a4dff"; g.shadowBlur = 12;
+      g.strokeRect(x, y, w, h);
+      g.fillStyle = "rgba(110,85,255,0.15)"; g.fillRect(x, y, w, h);
+    }
+    return c;
+  }
+
+  function glowCanvas() {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d");
+    const grd = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+    grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.35, "rgba(255,255,255,0.45)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+    return c;
+  }
+
+  // ---------- renderer / scene ----------
+  const canvas = document.getElementById("gl");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const scene = new THREE.Scene();
+  const FOG = new THREE.Color(0x01020a);
+  const FOG_DENSITY = 0.0042;
+  scene.background = FOG;
+  scene.fog = new THREE.FogExp2(FOG, FOG_DENSITY);
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.5, 4000);
+
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  // floor
+  const floorTex = new THREE.CanvasTexture(circuitCanvas());
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+  floorTex.repeat.set(10, 10);
+  floorTex.anisotropy = maxAniso;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshBasicMaterial({ map: floorTex, color: 0x9a90c8 }));
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+
+  // text atlases
+  const atlases = [];
+  for (let i = 0; i < 10; i++) {
+    const t = new THREE.CanvasTexture(textCanvas());
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = maxAniso;
+    atlases.push(t);
+  }
+  const glowTex = new THREE.CanvasTexture(glowCanvas());
+
+  const shared = { uTime: { value: 0 }, uFogDensity: { value: FOG_DENSITY }, uParty: { value: 0 } };
+
+  const glassVS = `
+    varying vec2 vUv; varying vec3 vViewPos; varying vec3 vViewNormal; varying float vWorldY;
+    void main() {
+      vUv = uv;
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorldY = wp.y;
+      vec4 mv = viewMatrix * wp;
+      vViewPos = mv.xyz;
+      vViewNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mv;
+    }`;
+  const glassFS = `
+    uniform sampler2D uMap; uniform float uTime; uniform float uSpeed; uniform float uOffset;
+    uniform vec3 uTint; uniform float uFogDensity; uniform float uHeight; uniform float uFlicker;
+    uniform float uHack; uniform float uBurst; uniform float uParty;
+    varying vec2 vUv; varying vec3 vViewPos; varying vec3 vViewNormal; varying float vWorldY;
+    void main() {
+      vec2 uv = vUv + vec2(0.0, uTime * uSpeed + uOffset);
+      float lum = texture2D(uMap, uv).g;
+      float scan = 0.88 + 0.12 * sin(vWorldY * 2.2 - uTime * 3.0);
+      float fres = pow(1.0 - abs(dot(normalize(vViewNormal), normalize(-vViewPos))), 2.0);
+      float base = exp(-vWorldY * 0.08);
+      float flick = 1.0 - uFlicker * step(0.97, fract(sin(floor(uTime * 12.0) + uOffset * 91.0) * 4375.5));
+      vec3 tint = mix(uTint, vec3(1.0, 0.22, 0.78) * length(uTint) * 0.6, uHack);
+      vec3 rainbow = 0.5 + 0.5 * cos(6.2831 * (vWorldY * 0.012 + uTime * 0.6 + vec3(0.0, 0.33, 0.67)));
+      tint = mix(tint, rainbow, uParty);
+      vec3 col = tint * (0.018 + 0.62 * lum * scan) + tint * fres * 0.10 + tint * base * 0.10 + vec3(1.0) * pow(lum, 3.0) * 0.18;
+      col += tint * uBurst * (0.15 + 1.1 * lum);
+      float py = mod(uTime * 22.0 + uOffset * 300.0, uHeight + 60.0) - 30.0;
+      float pulse = exp(-abs(vWorldY - py) * 0.5);
+      col += tint * pulse * (0.06 + 0.9 * lum);
+      col *= flick;
+      float d = length(vViewPos);
+      float fogF = 1.0 - exp(-uFogDensity * uFogDensity * d * d);
+      gl_FragColor = vec4(col * (1.0 - fogF), 1.0);
+    }`;
+
+  const TINTS = [
+    new THREE.Color(0x2fd6ff), new THREE.Color(0x2fd6ff), new THREE.Color(0x48c8ff),
+    new THREE.Color(0x7fe8ff), new THREE.Color(0x3aa0ff), new THREE.Color(0x8a6dff)
+  ];
+  const TILE_W = 22, TILE_H = 44; // world units covered by one text atlas
+
+  function towerGeometry(w, h, d) {
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const uv = geo.attributes.uv;
+    // face order: +x, -x, +y, -y, +z, -z ; 4 verts each
+    const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+    for (let f = 0; f < 6; f++) {
+      for (let v = 0; v < 4; v++) {
+        const i = f * 4 + v;
+        uv.setXY(i, uv.getX(i) * dims[f][0] / TILE_W + f * 0.17, uv.getY(i) * dims[f][1] / TILE_H);
+      }
+    }
+    geo.translate(0, h / 2, 0);
+    return geo;
+  }
+
+  const towers = [];
+  const towerMeshes = [];
+  const glowMatBase = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.3 });
+  function addTower(x, z, w, h, d) {
+    const tint = pick(TINTS);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: pick(atlases) }, uTime: shared.uTime, uFogDensity: shared.uFogDensity,
+        uSpeed: { value: (0.008 + rand() * 0.03) * (rand() < 0.2 ? -1 : 1) }, uOffset: { value: rand() },
+        uTint: { value: h < 35 ? tint.clone().multiplyScalar(0.5) : tint }, uHeight: { value: h }, uFlicker: { value: rand() < 0.25 ? 0.5 : 0.0 },
+        uHack: { value: 0 }, uBurst: { value: 0 }, uParty: shared.uParty
+      },
+      vertexShader: glassVS, fragmentShader: glassFS,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+    });
+    const geo = towerGeometry(w, h, d);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, 0, z);
+    mesh.userData.idx = towers.length;
+    towerMeshes.push(mesh);
+    scene.add(mesh);
+
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color: tint.clone().lerp(new THREE.Color(0xffffff), 0.35), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    edges.position.copy(mesh.position);
+    scene.add(edges);
+
+    const glowMat = glowMatBase.clone(); glowMat.color = tint;
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w + 14, d + 14), glowMat);
+    glow.rotation.x = -Math.PI / 2; glow.position.set(x, 0.08, z);
+    scene.add(glow);
+
+    towers.push({ x, z, w, d, h, path: pick(DIRS), file: pick(FILES), bytes: ri(4096, 99999999), mat, edges, hacked: false, hack: 0 });
+  }
+
+  // city layout: blocks on a grid, with a clear central avenue to fly down
+  const CX = 46, CZ = 34;
+  for (let gx = -7; gx <= 7; gx++) {
+    for (let gz = -12; gz <= 9; gz++) {
+      if (gx === 0) continue;                       // main avenue
+      if (Math.abs(gx) === 1 && rand() < 0.15) continue;
+      if (rand() < 0.18) continue;                  // plazas
+      const bx = gx * CX, bz = gz * CZ;
+      const style = rand();
+      const tall = rand() < 0.08 ? 1.8 : 1;
+      if (style < 0.55) {                           // thin glass slab, broad face along the avenue
+        const w = 2 + rand() * 3, d = 14 + rand() * 12, h = (30 + rand() * 80) * tall;
+        addTower(bx + (rand() - 0.5) * 18, bz, w, h, d);
+        if (rand() < 0.45) addTower(bx + (rand() < 0.5 ? -12 : 12), bz, 2 + rand() * 2.5, h * (0.6 + rand() * 0.5), 10 + rand() * 10);
+      } else if (style < 0.85) {                    // chunky tower
+        const s = 12 + rand() * 14, h = (40 + rand() * 90) * tall;
+        addTower(bx, bz, s, h, s * (0.7 + rand() * 0.5));
+      } else {                                      // low wide block
+        addTower(bx, bz, 24 + rand() * 10, 12 + rand() * 18, 18 + rand() * 8);
+      }
+    }
+  }
+  // the core: one giant tower at the end of the avenue
+  addTower(0, -12 * CZ - 60, 40, 260, 40);
+  towers[towers.length - 1].file = "THE_CORE.sys";
+  towers[towers.length - 1].path = "/gibson/root";
+
+  // ---------- data packets: light streaks racing along the floor lanes ----------
+  const PACKETS = 700;
+  const packetMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.08, 1),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), PACKETS);
+  const packets = [];
+  const PCOLS = [new THREE.Color(0x9ff4ff), new THREE.Color(0x2fd6ff), new THREE.Color(0x8a6dff), new THREE.Color(0xffffff)];
+  for (let i = 0; i < PACKETS; i++) {
+    const alongZ = rand() < 0.6;
+    const lane = alongZ ? (ri(-7, 7) * CX + (rand() < 0.3 ? 0 : CX / 2) + (rand() - 0.5) * 4)
+                        : (ri(-12, 9) * CZ + CZ / 2 + (rand() - 0.5) * 3);
+    packets.push({ alongZ, lane, p: rand() * 2000 - 1000, v: (50 + rand() * 170) * (rand() < 0.5 ? -1 : 1), len: 4 + rand() * 16, w: 0.4 + rand() * 0.6 });
+    packetMesh.setColorAt(i, pick(PCOLS));
+  }
+  packetMesh.frustumCulled = false;
+  scene.add(packetMesh);
+  const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), pv = new THREE.Vector3(), ps = new THREE.Vector3();
+  function updatePackets(dt) {
+    for (let i = 0; i < PACKETS; i++) {
+      const k = packets[i];
+      k.p += k.v * dt * (1 + 2.5 * shared.uParty.value);
+      if (k.p > 1000) k.p -= 2000; else if (k.p < -1000) k.p += 2000;
+      if (k.alongZ) { pv.set(k.lane, 0.12, k.p); ps.set(k.w, 1, k.len); }
+      else { pv.set(k.p, 0.12, k.lane); ps.set(k.len, 1, k.w); }
+      pm.compose(pv, pq, ps);
+      packetMesh.setMatrixAt(i, pm);
+    }
+    packetMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- floating data motes ----------
+  const MOTES = 1800;
+  const moteGeo = new THREE.BufferGeometry();
+  const moteArr = new Float32Array(MOTES * 3);
+  for (let i = 0; i < MOTES; i++) { moteArr[i * 3] = rand() * 1800 - 900; moteArr[i * 3 + 1] = rand() * 180; moteArr[i * 3 + 2] = rand() * 1800 - 900; }
+  moteGeo.setAttribute("position", new THREE.BufferAttribute(moteArr, 3));
+  const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ map: glowTex, size: 1.6, color: 0x5fdcff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
+  motes.frustumCulled = false;
+  scene.add(motes);
+  function updateMotes(dt) {
+    for (let i = 0; i < MOTES; i++) {
+      let y = moteArr[i * 3 + 1] + dt * (2 + (i % 7));
+      if (y > 180) y -= 180;
+      moteArr[i * 3 + 1] = y;
+    }
+    moteGeo.attributes.position.needsUpdate = true;
+  }
+
+  // ---------- post processing ----------
+  const composer = new THREE.EffectComposer(renderer);
+  composer.addPass(new THREE.RenderPass(scene, camera));
+  const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.85, 0.45, 0.32);
+  composer.addPass(bloom);
+  // 1995 film finish: slight colour fringing, vignette, scanlines, grain
+  const filmPass = new THREE.ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uTime: shared.uTime, uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: `
+      uniform sampler2D tDiffuse; uniform float uTime; uniform vec2 uRes; varying vec2 vUv;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        vec2 c = vUv - 0.5; float r = dot(c, c);
+        vec2 off = c * 0.006;
+        vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+        col *= 1.0 - r * 1.1;
+        col *= 0.95 + 0.05 * sin(vUv.y * uRes.y * 1.5);
+        col += (hash(vUv * uRes + fract(uTime) * 100.0) - 0.5) * 0.045;
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  });
+  composer.addPass(filmPass);
+
+  // ---------- sound: a low mainframe hum, wind when you move, modem chirps when you hack ----------
+  const sfx = (function () {
+    let ctx = null, master = null, wind = null, muted = false;
+    const VOL = 0.22;
+    function init() {
+      if (ctx) return;
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { ctx = null; return; }
+      master = ctx.createGain(); master.gain.value = VOL; master.connect(ctx.destination);
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 320; lp.Q.value = 6; lp.connect(master);
+      [[55, "sawtooth", 0.2], [55.4, "sawtooth", 0.2], [82.5, "triangle", 0.14], [110.3, "sine", 0.06]].forEach(([f, type, v]) => {
+        const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+        const g = ctx.createGain(); g.gain.value = v; o.connect(g); g.connect(lp); o.start();
+      });
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+      const lg = ctx.createGain(); lg.gain.value = 170; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const n = ctx.createBufferSource(); n.buffer = buf; n.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 650; bp.Q.value = 0.6;
+      wind = ctx.createGain(); wind.gain.value = 0;
+      n.connect(bp); bp.connect(wind); wind.connect(master); n.start();
+    }
+    function blip(freq, t0, dur, type, vol) {
+      const o = ctx.createOscillator(); o.type = type || "square"; o.frequency.setValueAtTime(freq, t0);
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol || 0.1, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    return {
+      init,
+      resume() { if (ctx && ctx.state === "suspended") ctx.resume(); },
+      speed(v) { if (wind) wind.gain.setTargetAtTime(Math.min(v / 120, 1) * 0.3, ctx.currentTime, 0.15); },
+      hack() {
+        if (!ctx) return; const t = ctx.currentTime;
+        for (let i = 0; i < 16; i++) blip(300 + Math.random() * 2000, t + i * 0.04, 0.035, "square", 0.07);
+        blip(880, t + 0.72, 0.22, "sine", 0.14); blip(1320, t + 0.82, 0.4, "sine", 0.11);
+      },
+      miss() { if (ctx) blip(130, ctx.currentTime, 0.2, "sawtooth", 0.08); },
+      party() {
+        if (!ctx) return; const t = ctx.currentTime, notes = [220, 277, 330, 440, 554, 659, 880, 659, 554, 440];
+        for (let r = 0; r < 4; r++) notes.forEach((f, i) => blip(f * (r === 3 ? 1.5 : 1), t + r * 0.6 + i * 0.06, 0.11, "square", 0.06));
+      },
+      toggle() { if (!ctx) return undefined; muted = !muted; master.gain.setTargetAtTime(muted ? 0 : VOL, ctx.currentTime, 0.05); return muted; }
+    };
+  })();
+
+  // ---------- hacking ----------
+  const QUIPS = [
+    "three nacho recipes and a photo of a cat", "a 400-page memo about the coffee machine", "the admin password, which is \"password\"",
+    "a MIDI file you will now hum for a week", "ASCII art of a dolphin, 9 MB of it", "a screensaver of flying toasters, still running",
+    "receipts for 4,000 pairs of rollerblades", "an apology letter from the IT department, unsent", "a folder called \"New Folder (2)\" inside \"New Folder (2)\"",
+    "one sticky note: \"call mom\"", "the Minesweeper high score table, heavily disputed", "chapter 1 of a novel about a lonely fax machine",
+    "nothing. it's empty. it was always empty.", "a 1.44 MB picture of a sandwich", "a spreadsheet tracking every time someone said \"cyberspace\"",
+    "lyrics to a techno track that has no lyrics", "a list of every employee's favourite font (all Comic Sans)", "plans for a bigger, beiger computer",
+    "a log of 10,000 failed attempts to quit vim", "the office fantasy football league, rigged"
+  ];
+  const ray = new THREE.Raycaster(); ray.far = 1200;
+  const CENTER = new THREE.Vector2(0, 0);
+  const termEl = document.getElementById("term"), eggEl = document.getElementById("egg"), crossEl = document.querySelector(".cross"), pwndEl = document.getElementById("pwnd");
+  let typed = "", termTimers = [], partyT = 0, hackedCount = 0;
+  pwndEl.textContent = "0 / " + towers.length;
+
+  function aimed() {
+    ray.setFromCamera(CENTER, camera);
+    const hit = ray.intersectObjects(towerMeshes, false)[0];
+    return hit ? hit.object.userData.idx : -1;
+  }
+  function termShow(lines, hold) {
+    termTimers.forEach(clearTimeout); termTimers = [];
+    termEl.hidden = false; termEl.innerHTML = "";
+    lines.forEach((ln, i) => termTimers.push(setTimeout(() => {
+      const div = document.createElement("div");
+      if (typeof ln === "string") div.textContent = ln; else { div.textContent = ln.t; div.className = ln.c; }
+      termEl.appendChild(div);
+    }, i * 220)));
+    termTimers.push(setTimeout(() => { termEl.hidden = true; }, lines.length * 220 + (hold || 4200)));
+  }
+  function markHacked(t, loud) {
+    if (!t.hacked) { t.hacked = true; hackedCount++; t.edges.material.color.set(0xff5fd2); }
+    if (loud) t.mat.uniforms.uBurst.value = 1.6;
+    pwndEl.textContent = hackedCount + " / " + towers.length;
+  }
+  function hack() {
+    const i = aimed();
+    if (i < 0) { sfx.miss(); termShow(["> NO TARGET IN RANGE", "> try pointing at a tower, ace"], 1400); return; }
+    const t = towers[i], again = t.hacked;
+    markHacked(t, true);
+    sfx.hack();
+    const lines = [
+      "> TARGET TOWER " + String(i).padStart(3, "0"),
+      "> OPEN " + t.path + "/" + t.file,
+      "> CRACKING ▓▓▓▓▓▓▓▓▓▓ 100%",
+      { t: again ? "> ALREADY YOURS. STILL FUN." : "> ACCESS GRANTED", c: "ok" },
+      { t: "> CONTENTS: " + QUIPS[Math.floor(Math.random() * QUIPS.length)], c: "q" }
+    ];
+    if (hackedCount === 3 && !again) lines.push("> psst. there's a famous slogan. type it.");
+    termShow(lines);
+    if (t.file === "THE_CORE.sys") setTimeout(party, 1300);
+  }
+  function party() {
+    partyT = 6;
+    eggEl.hidden = false;
+    setTimeout(() => { eggEl.hidden = true; }, 3800);
+    sfx.party();
+    towers.forEach((t) => { t.mat.uniforms.uBurst.value = Math.max(t.mat.uniforms.uBurst.value, 0.6 + Math.random() * 0.6); });
+    termShow([{ t: "> !!! MAINFRAME COMPROMISED !!!", c: "ok" }, "> every file is now a rave", { t: "> (no files were harmed)", c: "q" }]);
+  }
+  function updateFx(dt) {
+    for (let i = 0; i < towers.length; i++) {
+      const t = towers[i], u = t.mat.uniforms;
+      if (t.hacked && u.uHack.value < 1) u.uHack.value = Math.min(1, u.uHack.value + dt * 1.5);
+      if (u.uBurst.value > 0) { u.uOffset.value += dt * u.uBurst.value * 0.6; u.uBurst.value = Math.max(0, u.uBurst.value - dt * 0.9); }
+    }
+    if (partyT > 0) { partyT -= dt; shared.uParty.value = Math.min(1, shared.uParty.value + dt * 3); }
+    else if (shared.uParty.value > 0) shared.uParty.value = Math.max(0, shared.uParty.value - dt * 0.8);
+    sfx.speed(vel.length());
+  }
+
+  // ---------- controls: fly with WASD, look with mouse ----------
+  const state = { pos: new THREE.Vector3(0, 14, 9 * CZ + 80), yaw: 0, pitch: -0.05 };
+  const vel = new THREE.Vector3();
+  const keys = {};
+  let locked = false, dragging = false, started = false, everLocked = false;
+  const isPaused = () => everLocked && !locked;
+
+  function restore(data) {
+    if (data && data.pos) { state.pos.fromArray(data.pos); state.yaw = data.yaw; state.pitch = data.pitch; }
+    if (data && data.hacked) data.hacked.forEach((i) => towers[i] && markHacked(towers[i], false));
+  }
+
+  addEventListener("keydown", (e) => {
+    keys[e.code] = true;
+    if (e.code === "KeyM" && !e.repeat && startEl.hidden) { const m = sfx.toggle(); if (m !== undefined) termShow(["> AUDIO " + (m ? "MUTED" : "ONLINE")]); }
+    if (isPaused()) return;
+    if (intro.active && e.code === "Enter") intro.finish();
+    if (started && !e.repeat) {
+      if (e.code === "KeyF") hack();
+      if (/^[a-z]$/i.test(e.key)) { typed = (typed + e.key.toUpperCase()).slice(-13); if (typed === "HACKTHEPLANET") { typed = ""; party(); } }
+    } if (["Space", "KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code) && started) e.preventDefault(); });
+  addEventListener("keyup", (e) => { keys[e.code] = false; });
+  addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+
+  const startEl = document.getElementById("start");
+  const modeEl = document.getElementById("mode");
+  function setMode() { modeEl.textContent = isPaused() ? "LINK PAUSED · CLICK" : intro.active ? "ESTABLISHING LINK… ENTER SKIPS" : locked ? "LINK ESTABLISHED" : (started ? "LINK PAUSED · CLICK" : "LINK IDLE"); }
+
+  startEl.addEventListener("click", () => {
+    startEl.hidden = true;
+    intro.start();
+    sfx.init(); sfx.resume();
+    try {
+      const p = canvas.requestPointerLock && canvas.requestPointerLock();
+      if (p && p.catch) p.catch(() => {});
+    } catch (err) { /* drag-to-look fallback below */ }
+    setMode();
+  });
+  canvas.addEventListener("click", () => {
+    if ((!started && !intro.active) || locked) return;
+    try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+  });
+  document.addEventListener("pointerlockchange", () => {
+    locked = document.pointerLockElement === canvas;
+    if (locked) everLocked = true;
+    else if (everLocked) { for (const k in keys) keys[k] = false; dragging = false; }
+    setMode();
+  });
+  canvas.addEventListener("mousedown", () => { if (locked) hack(); else if (!isPaused()) dragging = true; });
+  addEventListener("mouseup", () => { dragging = false; });
+  addEventListener("mousemove", (e) => {
+    if (!started) return;
+    if (!locked && !dragging) return;
+    const s = locked ? 0.0022 : 0.004;
+    state.yaw -= e.movementX * s;
+    state.pitch -= e.movementY * s;
+    state.pitch = Math.max(-1.5, Math.min(1.5, state.pitch));
+  });
+
+  // ---------- the fly-in: a roller-coaster ride through circuit tunnels under the floor ----------
+  const hudTL = document.querySelector(".hud.tl");
+  const intro = (function () {
+    const END = new THREE.Vector3(0, 14, 9 * CZ + 80);
+    const pts = [
+      [-520, -210, 980], [-380, -150, 1120], [-170, -240, 1180], [40, -190, 1080], [210, -120, 1120],
+      [330, -170, 940], [240, -110, 790], [60, -150, 760], [-80, -90, 700], [-30, -40, 590],
+      [0, -12, 520], [0, 6, 455], [END.x, END.y, END.z]
+    ].map((a) => new THREE.Vector3(a[0], a[1], a[2]));
+    const path = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    const LEN = path.getLength();
+
+    // find where the path breaks through the floor
+    let uFloor = 1;
+    for (let u = 0.5; u <= 1; u += 0.001) { if (path.getPointAt(u).y >= 0) { uFloor = u; break; } }
+    const uTubeEnd = Math.max(0, uFloor - 22 / LEN);
+
+    const tubePts = [];
+    for (let i = 0; i <= 160; i++) tubePts.push(path.getPointAt(uTubeEnd * i / 160));
+    const tubeCurve = new THREE.CatmullRomCurve3(tubePts);
+    const tubeMat = new THREE.ShaderMaterial({
+      uniforms: { uMap: { value: floorTex }, uTime: shared.uTime, uLen: { value: LEN * uTubeEnd } },
+      vertexShader: "varying vec2 vUv; varying vec3 vViewPos; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vViewPos = mv.xyz; gl_Position = projectionMatrix * mv; }",
+      fragmentShader: `
+        uniform sampler2D uMap; uniform float uTime; uniform float uLen; varying vec2 vUv; varying vec3 vViewPos;
+        void main(){
+          float along = vUv.x * uLen;
+          vec3 c = texture2D(uMap, vec2(along / 140.0, vUv.y * 0.5)).rgb * vec3(0.8, 0.8, 1.35);
+          float band = exp(-fract(along / 26.0 - uTime * 1.8) * 9.0);
+          float rails = smoothstep(0.92, 1.0, abs(sin(vUv.y * 3.14159 * 6.0)));
+          float pkt = step(0.985, fract(sin(floor(vUv.y * 48.0) * 17.3) * 431.7 + along * 0.004 - uTime * 0.9));
+          c += vec3(0.18, 0.8, 1.0) * (band * 0.55 + rails * 0.25) + vec3(0.8, 0.95, 1.0) * pkt * 0.9;
+          c *= exp(-length(vViewPos) * 0.0065);
+          gl_FragColor = vec4(c, 1.0);
+        }`,
+      side: THREE.BackSide
+    });
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(tubeCurve, 700, 12, 28, false), tubeMat);
+    tube.frustumCulled = false;
+    scene.add(tube);
+
+    // light rings along the tunnel, like passing through chip sockets
+    const ringGeo = new THREE.TorusGeometry(11.2, 0.35, 6, 48);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x5fe6ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const ringMatV = ringMat.clone(); ringMatV.color = new THREE.Color(0x8a6dff);
+    const tmpA = new THREE.Vector3();
+    for (let d = 40, k = 0; d < LEN * uTubeEnd - 10; d += 38 + (k % 3) * 14, k++) {
+      const u = d / LEN;
+      const ring = new THREE.Mesh(ringGeo, k % 4 === 3 ? ringMatV : ringMat);
+      ring.position.copy(path.getPointAt(u));
+      ring.lookAt(tmpA.copy(ring.position).add(path.getTangentAt(u)));
+      scene.add(ring);
+    }
+
+    // the glowing hole where you burst out of the floor
+    const breachP = path.getPointAt(uFloor);
+    const breach = new THREE.Mesh(new THREE.TorusGeometry(14, 0.8, 8, 64),
+      new THREE.MeshBasicMaterial({ color: 0x8ff3ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    breach.rotation.x = Math.PI / 2; breach.position.set(breachP.x, 0.2, breachP.z);
+    scene.add(breach);
+    const breachGlow = new THREE.Mesh(new THREE.PlaneGeometry(70, 70),
+      new THREE.MeshBasicMaterial({ map: glowTex, color: 0x2fd6ff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    breachGlow.rotation.x = -Math.PI / 2; breachGlow.position.set(breachP.x, 0.15, breachP.z);
+    scene.add(breachGlow);
+
+    const DURATION = 15;
+    const pos = new THREE.Vector3(), look = new THREE.Vector3(), prev = new THREE.Vector3(), dir = new THREE.Vector3();
+    let t = 0, burst = false;
+    const api = {
+      active: false,
+      start() {
+        api.active = true; t = 0; burst = false;
+        hudTL.style.visibility = "hidden";
+        sfx.init(); sfx.resume(); sfx.hack();
+        prev.copy(path.getPointAt(0));
+        termShow(["> ATDT 555-GIBSON", "> CARRIER 14400 BAUD", "> HANDSHAKE ▓▓▓▓▓▓▓▓ OK", "> ROUTING VIA BUS 7…", { t: "> HOLD ON TO SOMETHING", c: "ok" }], 6000);
+        setMode();
+      },
+      update(dt) {
+        t += dt;
+        const x = Math.min(t / DURATION, 1);
+        const u = 1 - Math.pow(1 - x, 1.7);
+        pos.copy(path.getPointAt(u));
+        look.copy(path.getPointAt(Math.min(u + 0.012, 1)));
+        if (u > 0.985) look.set(pos.x, pos.y - 0.6, pos.z - 10);
+        camera.position.copy(pos);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(look);
+        camera.rotateZ(Math.sin(t * 0.9) * 0.22 * (1 - x));
+        if (dt > 0) vel.copy(pos).sub(prev).divideScalar(dt);
+        prev.copy(pos);
+        breach.scale.setScalar(1 + 0.08 * Math.sin(shared.uTime.value * 6));
+        if (!burst && u >= uFloor) {
+          burst = true; sfx.party();
+          towers.forEach((tw) => { tw.mat.uniforms.uBurst.value = Math.max(tw.mat.uniforms.uBurst.value, 0.5 + Math.random() * 0.5); });
+          termShow([{ t: "> WELCOME TO THE MAINFRAME", c: "ok" }, "> it's way bigger on the inside", { t: "> WASD to fly · CLICK to hack", c: "q" }], 4500);
+        }
+        if (x >= 1) api.finish();
+      },
+      finish() {
+        if (!api.active) return;
+        api.active = false;
+        camera.getWorldDirection(dir);
+        state.pos.copy(t >= DURATION ? camera.position : END);
+        state.yaw = t >= DURATION ? Math.atan2(-dir.x, -dir.z) : 0;
+        state.pitch = t >= DURATION ? Math.asin(Math.max(-1, Math.min(1, dir.y))) : -0.05;
+        vel.set(0, 0, -25);
+        if (!burst) { burst = true; termShow([{ t: "> WELCOME TO THE MAINFRAME", c: "ok" }, { t: "> WASD to fly · CLICK to hack", c: "q" }], 4000); }
+        started = true;
+        hudTL.style.visibility = "";
+        setMode();
+      }
+    };
+    return api;
+  })();
+
+  // ---------- HUD ----------
+  const posEl = document.getElementById("pos"), spdEl = document.getElementById("spd"), fpsEl = document.getElementById("fps");
+  const lockFile = document.getElementById("lockfile"), lockMeta = document.getElementById("lockmeta");
+  let lastNearest = -1, fpsAcc = 0, fpsN = 0, hudT = 0;
+
+  function updateHud(dt) {
+    fpsAcc += dt; fpsN++; hudT += dt;
+    if (hudT < 0.12) return;
+    hudT = 0;
+    if (fpsAcc > 0.5) { fpsEl.textContent = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+    if (started) crossEl.classList.toggle("on", aimed() >= 0);
+    posEl.textContent = state.pos.x.toFixed(0) + " " + state.pos.y.toFixed(0) + " " + state.pos.z.toFixed(0);
+    spdEl.textContent = vel.length().toFixed(1) + " MB/s";
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < towers.length; i++) {
+      const t = towers[i];
+      const dx = Math.max(Math.abs(state.pos.x - t.x) - t.w / 2, 0), dz = Math.max(Math.abs(state.pos.z - t.z) - t.d / 2, 0);
+      const dd = dx * dx + dz * dz;
+      if (dd < bd) { bd = dd; best = i; }
+    }
+    if (best !== lastNearest && best >= 0) {
+      lastNearest = best;
+      const t = towers[best];
+      lockFile.textContent = t.path + "/" + t.file;
+      lockMeta.textContent = t.bytes.toLocaleString("en-US") + " bytes · tower " + String(best).padStart(3, "0") + " · h " + t.h.toFixed(0) + "m";
+    }
+  }
+
+  // ---------- loop ----------
+  const fwd = new THREE.Vector3(), right = new THREE.Vector3(), wish = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const clock = new THREE.Clock();
+  function frame() {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    shared.uTime.value += dt;
+
+    if (isPaused()) { /* frozen: scene still renders, nothing moves */ }
+    else if (intro.active) intro.update(dt);
+    else {
+    camera.rotation.set(state.pitch, state.yaw, 0, "YXZ");
+    camera.getWorldDirection(fwd);
+    right.crossVectors(fwd, up).normalize();
+    wish.set(0, 0, 0);
+    if (started) {
+      if (keys.KeyW || keys.ArrowUp) wish.add(fwd);
+      if (keys.KeyS || keys.ArrowDown) wish.sub(fwd);
+      if (keys.KeyD || keys.ArrowRight) wish.add(right);
+      if (keys.KeyA || keys.ArrowLeft) wish.sub(right);
+      if (keys.Space) wish.y += 1;
+      if (keys.KeyC || keys.ControlLeft) wish.y -= 1;
+    }
+    if (wish.lengthSq() > 0) wish.normalize().multiplyScalar((keys.ShiftLeft || keys.ShiftRight) ? 120 : 40);
+    vel.lerp(wish, 1 - Math.exp(-dt * 4));
+    state.pos.addScaledVector(vel, dt);
+    state.pos.y = Math.max(1.5, Math.min(400, state.pos.y));
+    state.pos.x = Math.max(-1000, Math.min(1000, state.pos.x));
+    state.pos.z = Math.max(-1000, Math.min(1000, state.pos.z));
+    camera.position.copy(state.pos);
+
+    // before the first click, drift slowly down the avenue as an attract mode
+    if (!started) { state.pos.z -= dt * 6; state.yaw = Math.sin(shared.uTime.value * 0.15) * 0.25; }
+    }
+
+    updatePackets(dt);
+    updateMotes(dt);
+    updateFx(dt);
+    composer.render();
+    updateHud(dt);
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    composer.setSize(window.innerWidth, window.innerHeight);
+    filmPass.uniforms.uRes.value.set(window.innerWidth, window.innerHeight);
+  });
+
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ pos: state.pos.toArray(), yaw: state.yaw, pitch: state.pitch, hacked: towers.map((t, i) => t.hacked ? i : -1).filter((i) => i >= 0) }));
+  function start(data) { restore(data); setMode(); frame(); }
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
