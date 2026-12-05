@@ -56,7 +56,6 @@ const destinations = [
         {
           released.map((game, i) => (
             <li class="stop">
-              <span class="blaze stop-blaze" aria-hidden="true" />
               <a class="notice" href={game.url} tabindex="-1" aria-hidden="true">
                 <img src={game.cover} alt="" width="630" height="500" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
               </a>
@@ -277,41 +276,30 @@ const destinations = [
     margin: 0;
     padding: 0;
     display: grid;
-    gap: clamp(2.5rem, 6vw, 4.5rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem 1.75rem;
     margin-top: clamp(2rem, 4vw, 3rem);
   }
 
+  /* A card: cover on top, text under it. The play button sits at the bottom so a row lines up. */
   .stop {
-    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 3.5vw, 3rem);
-    align-items: center;
-  }
-
-  .stop-blaze {
-    position: absolute;
-    width: 1rem;
-    height: 2rem;
-    left: -2.925rem;
-    top: 1.5rem;
-    transition:
-      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-      filter 0.4s;
-  }
-
-  .stop:hover .stop-blaze,
-  .stop:focus-within .stop-blaze {
-    transform: scaleY(1.35);
-    filter: brightness(1.18);
+    grid-template-rows: auto 1fr;
+    gap: 0.9rem;
   }
 
   .notice {
     display: block;
     background: var(--routed);
-    padding: clamp(0.4rem, 1vw, 0.65rem);
+    padding: 0.35rem;
     border-radius: 3px;
     box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .stop:hover .notice,
+  .stop:focus-within .notice {
+    transform: translateY(-3px);
   }
 
   .notice img {
@@ -321,13 +309,14 @@ const destinations = [
   }
 
   .stop-text {
-    display: grid;
-    gap: 0.6rem;
-    justify-items: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
   }
 
   .stop-text h3 {
-    font-size: var(--step-3);
+    font-size: var(--step-2);
     font-weight: 800;
     line-height: 1;
     color: #fff;
@@ -342,9 +331,8 @@ const destinations = [
   }
 
   .blurb {
-    margin: 0.25rem 0 0.75rem;
-    max-width: 38ch;
-    font-size: var(--step-1);
+    flex: 1;
+    margin: 0.1rem 0 0.4rem;
     line-height: 1.5;
   }
 
@@ -352,8 +340,8 @@ const destinations = [
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.75rem 1.1rem 0.65rem;
-    font: 700 var(--step-0) / 1 var(--font-sign);
+    padding: 0.55rem 0.85rem 0.45rem;
+    font: 700 var(--step--1) / 1 var(--font-sign);
     text-decoration: none;
   }
 
@@ -403,6 +391,12 @@ const destinations = [
   }
 
   /* ---------- Narrow screens ---------- */
+  @media (max-width: 64rem) {
+    .stops {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 46rem) {
     .trailhead {
       grid-template-columns: minmax(0, 1fr);
@@ -418,8 +412,9 @@ const destinations = [
       min-height: 2.7rem;
     }
 
-    .stop {
+    .stops {
       grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
     }
   }
 
@@ -434,10 +429,6 @@ const destinations = [
 
     .plank {
       padding-left: 0.525rem;
-    }
-
-    .stop-blaze {
-      left: -2.225rem;
     }
 
     .trail::before {
